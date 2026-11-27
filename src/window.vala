@@ -91,7 +91,7 @@ namespace Timbre {
         [GtkChild] private unowned Gtk.Revealer bottom_bar_revealer;
 
         [GtkChild] private unowned Adw.BottomSheet fullscreen_sheet;
-        [GtkChild] private unowned Gtk.Overlay fs_sheet_overlay;
+        [GtkChild] private unowned Adw.ToolbarView fullscreen_sheet_content;
 
         [GtkChild] private unowned Adw.ViewSwitcher switcher;
         [GtkChild] private unowned Adw.ViewSwitcherBar switcher_bar;
@@ -101,7 +101,6 @@ namespace Timbre {
         [GtkChild] private unowned Timbre.HomePage home_page;
 
         [GtkChild] private unowned Gtk.Picture bg_picture;
-        [GtkChild] private unowned Gtk.Picture fs_bg_picture;
 
         private Gtk.SingleSelection queue_selection;
         private Timbre.Utils.ImageBinding cover_binding;
@@ -115,6 +114,10 @@ namespace Timbre {
         private class TrackInfo {
             public LikeStatus status = LikeStatus.INDIFFERENT;
             public double duration = 0.0;
+        }
+
+        static construct {
+            typeof (Timbre.ClippedBin).ensure ();
         }
 
         public Window (Timbre.Application app) {
@@ -155,7 +158,6 @@ namespace Timbre {
 
                 if (this.is_playing) {
                     this.bg_picture.set_paintable (null);
-                    this.fs_bg_picture.set_paintable (null);
                     this.last_css_blur_path = null;
                     this.dynamic_bg_css.load_from_string ("");
                     this.remove_css_class ("cover-bg-active");
@@ -241,7 +243,7 @@ namespace Timbre {
                     this.bottom_bar_revealer.reveal_child = true;
 
                     GLib.Idle.add (() => {
-                        this.fs_sheet_overlay.height_request = -1;
+                        this.fullscreen_sheet_content.height_request = -1;
                         return GLib.Source.REMOVE;
                     });
                 }
@@ -311,7 +313,7 @@ namespace Timbre {
             base.size_allocate (width, height, baseline);
 
             if (this.fullscreen_sheet.open) {
-                this.fs_sheet_overlay.height_request = height;
+                this.fullscreen_sheet_content.height_request = height;
             }
         }
 
@@ -530,7 +532,7 @@ namespace Timbre {
                 this.cover_fullscreen_binding.load (this.pending_track.thumb);
             }
 
-            this.fs_sheet_overlay.height_request = this.get_height ();
+            this.fullscreen_sheet_content.height_request = this.get_height ();
             this.fullscreen_sheet.open = true;
         }
 
@@ -640,7 +642,6 @@ namespace Timbre {
                 }
                 this.blur_queued_url = null;
                 this.bg_picture.set_paintable (null);
-                this.fs_bg_picture.set_paintable (null);
                 this.blur_texture_cache.remove_all ();
                 this.blur_texture_order = new GLib.GenericArray<string> ();
                 this.current_blur_path = null;
@@ -907,7 +908,7 @@ namespace Timbre {
                     this.log_player_stats ();
 
                     if (this.tick_id == 0) {
-                        this.tick_id = GLib.Timeout.add (250, this.update_ui_tick);
+                        this.tick_id = GLib.Timeout.add (1000, this.update_ui_tick);
                     }
 
                     if (need_metadata_fetch && my_fetch_gen == this.like_fetch_gen) {
@@ -959,7 +960,7 @@ namespace Timbre {
                     if (info.duration > 0.0) {
                         this.metadata_duration = info.duration;
                         if (Math.fabs (this.adjustment_progress.upper
-                                       - this.metadata_duration) > 0.5) {
+- this.metadata_duration) > 0.5) {
                             this.adjustment_progress.upper = this.metadata_duration;
                             this.adjustment_progress_fullscreen.upper = this.metadata_duration;
                             this.label_time_total.label = this.format_time (this.metadata_duration);
@@ -1337,7 +1338,7 @@ namespace Timbre {
                     return null;
                 }
 
-                string? blur_path = Timbre.BlurCache.blur_image_to_cache_from_file (base_path, 20);
+                string? blur_path = Timbre.BlurCache.blur_image_to_cache_from_file (base_path, 24);
 
                 double median = 0.0;
                 double p2 = 0.0;
@@ -1418,7 +1419,6 @@ namespace Timbre {
             this.add_css_class ("cover-bg-active");
 
             this.bg_picture.set_paintable (tex);
-            this.fs_bg_picture.set_paintable (tex);
 
             bool dark = Adw.StyleManager.get_default ().dark;
             double a = overlay_alpha (this.current_blur_median, this.current_blur_p2, dark);

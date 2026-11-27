@@ -73,7 +73,7 @@ scale.playback-bar highlight {
     padding: 0;
     margin: 0;
     min-height: 4px;
-    border-radius: 0;
+    border-radius: 99px;
 }
 
 scale.playback-bar trough {
@@ -438,4 +438,14 @@ headerbar.dark_background button > image {
 .artist-fullscreen {
     font-weight: 400;
     font-size: 1.1rem;
+}
+
+revealer > box,
+sheet {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+bottom-sheet > dimming {
+  background-color: transparent;
 }
