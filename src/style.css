@@ -13,7 +13,6 @@ themeselector {
 }
 
 themeselector checkbutton {
-    padding: 0;
     padding: 1px;
     min-height: 44px;
     min-width: 44px;
@@ -61,7 +60,67 @@ themeselector checkbutton.theme-selector radio:checked {
     color: @theme_selected_fg_color;
 }
 
+/* headerbar & search */
+
+headerbar {
+    transition: background 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+headerbar label {
+    transition: color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+headerbar.light_background label {
+    color: RGB(0 0 6 / 80%);
+}
+
+headerbar.light_background button > image {
+    color: RGB(0 0 6 / 80%);
+}
+
+headerbar.dark_background label {
+    color: white;
+}
+
+headerbar.dark_background button > image {
+    color: white;
+}
+
+.header-gradient {
+    background: linear-gradient(
+        to bottom,
+        alpha(@window_bg_color, 0.8) 0%,
+        alpha(@window_bg_color, 0.72) 12%,
+        alpha(@window_bg_color, 0.6) 28%,
+        alpha(@window_bg_color, 0.45) 48%,
+        alpha(@window_bg_color, 0.25) 68%,
+        alpha(@window_bg_color, 0.08) 85%,
+        transparent 100%
+    );
+}
+
+.search-bar {
+    min-width: 260px;
+    padding: 2px 12px;
+    border-radius: 50px;
+}
+
 /* playback bar */
+
+.fullscreen-sheet revealer > box,
+.fullscreen-sheet sheet {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+bottom-sheet > dimming {
+    background-color: transparent;
+}
+
+.button-bar Button {
+    padding-right: 0px;
+    margin-right: 0px;
+}
 
 scale.playback-bar {
     padding: 0;
@@ -69,6 +128,18 @@ scale.playback-bar {
     min-height: 4px;
 }
 
+scale.playback-bar-mini {
+    padding-top: 5px;
+    margin-top: -5px;
+}
+scale.playback-bar-mini,
+box.mini_player_box,
+box.bottom_bar_container,
+bottom-sheet,
+sheet,
+revealer > box {
+    overflow: visible;
+}
 scale.playback-bar highlight {
     padding: 0;
     margin: 0;
@@ -103,10 +174,26 @@ button.no-hover:hover {
     padding: 6px 14px;
 }
 
+/* like button */
+
+.liked-button {
+    color: @accent_color;
+}
+
+.disliked-button {
+    color: @destructive_color;
+}
+
 /* covers and shapes */
 
 .cover-bar-container {
     border-radius: 8px;
+}
+
+.home-speed-cover,
+.cover-bar-img {
+    border-radius: 10px;
+    background-color: #00000050;
 }
 
 .row-cover-img {
@@ -114,24 +201,13 @@ button.no-hover:hover {
     background-color: #00000050;
 }
 
-.songs-list {
-    border-radius: 16px;
-}
-
-.card-btn {
-    padding: 10px;
-    border-radius: 24px;
+.home-speed-card-cover {
+    border-radius: 12px;
 }
 
 .card-cover-img {
     border-radius: 16px;
     background-color: #00000050;
-}
-
-.search-bar {
-    min-width: 260px;
-    padding: 2px 12px;
-    border-radius: 50px;
 }
 
 .artist .card-cover-img,
@@ -148,14 +224,32 @@ picture.image-placeholder {
     );
 }
 
-/* like button */
-
-.liked-button {
-    color: @accent_color;
+.songs-list {
+    border-radius: 16px;
 }
 
-.disliked-button {
-    color: @destructive_color;
+.card-btn {
+    padding: 10px;
+    border-radius: 24px;
+}
+
+.track_row {
+    padding: 6px;
+}
+
+.add-button {
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.title-bigger {
+    font-weight: 700;
+    font-size: 2.35rem;
+}
+
+.subtitle-label {
+    font-weight: 500;
+    font-size: 1.15rem;
 }
 
 /* home */
@@ -176,6 +270,12 @@ picture.image-placeholder {
 
 .home-section-artist-cover {
     border-radius: 50%;
+}
+
+.home-speed-scroll,
+.home-card-strip {
+    margin-left: -8px;
+    margin-right: -8px;
 }
 
 .home-speed-tile {
@@ -200,21 +300,9 @@ picture.image-placeholder {
     padding: 6px;
 }
 
-.home-speed-cover,
-.cover-bar-img {
-    border-radius: 10px;
-    background-color: #00000050;
-}
-
 .home-speed-title {
     font-weight: 600;
     font-size: 0.95em;
-}
-
-.home-speed-scroll,
-.home-card-strip {
-    margin-left: -8px;
-    margin-right: -8px;
 }
 
 button.home-speed-tile-card {
@@ -225,11 +313,6 @@ button.home-speed-tile-card {
     background-image: none;
     box-shadow: none;
     border: none;
-}
-
-.home-speed-tile-card .explicit-badge {
-    background-color: alpha(#ffffff, 0.3);
-    color: #ffffff;
 }
 
 button.home-speed-tile-card .overlay-speed-tile {
@@ -261,30 +344,34 @@ button.home-speed-tile-card:focus-visible {
     outline-offset: 2px;
 }
 
-.home-speed-card-cover {
-    border-radius: 12px;
+.home-speed-tile-card .explicit-badge {
+    background-color: alpha(#ffffff, 0.3);
+    color: #ffffff;
 }
 
 .home-card-strip button.card:hover {
     filter: brightness(1.06);
 }
 
-.skeleton {
-    border-radius: 12px;
-    background-color: alpha(@window_fg_color, 0.08);
-    animation: skeleton-pulse 1.5s ease-in-out infinite;
+.banner-scrim {
+    background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        transparent 35%,
+        alpha(@window_bg_color, 0.2) 55%,
+        alpha(@window_bg_color, 0.6) 75%,
+        alpha(@window_bg_color, 0.85) 85%,
+        @window_bg_color 95%
+    );
 }
 
-.skeleton.skeleton-title {
-    border-radius: 6px;
-}
+/* overlays, badges & skeletons */
 
 .play-overlay-icon,
 .album-overlay-icon {
     background-color: #00000070;
     color: #ffffff;
     border-radius: 50%;
-    padding: 8px;
     padding: 8px;
     margin: 6px;
 }
@@ -294,7 +381,6 @@ button.home-speed-tile-card:focus-visible {
     background-color: #00000070;
     color: #ffffff;
     border-radius: 50%;
-    padding: 6px;
     padding: 6px;
     margin: 2px;
 }
@@ -315,6 +401,16 @@ button.home-speed-tile-card:focus-visible {
     padding: 2px 4px;
 }
 
+.skeleton {
+    border-radius: 12px;
+    background-color: alpha(@window_fg_color, 0.08);
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton.skeleton-title {
+    border-radius: 6px;
+}
+
 @keyframes skeleton-pulse {
     0%,
     100% {
@@ -323,23 +419,6 @@ button.home-speed-tile-card:focus-visible {
     50% {
         opacity: 1;
     }
-}
-
-.banner-scrim {
-    background: linear-gradient(
-        to bottom,
-        transparent 0%,
-        transparent 35%,
-        alpha(@window_bg_color, 0.2) 55%,
-        alpha(@window_bg_color, 0.6) 75%,
-        alpha(@window_bg_color, 0.85) 85%,
-        @window_bg_color 95%
-    );
-}
-
-window.cover-bg-active .banner-scrim {
-    background: none;
-    background-color: transparent;
 }
 
 /* fullscreen player */
@@ -352,23 +431,21 @@ window.cover-bg-active .banner-scrim {
     border-radius: 20px;
 }
 
-.add-button {
-    padding-left: 16px;
-    padding-right: 16px;
-}
-
-.track_row {
-    padding: 6px;
-}
-
-.title-bigger {
+.title-fullscreen {
     font-weight: 700;
-    font-size: 2.35rem;
+    font-size: 1.7rem;
 }
 
-.subtitle-label {
-    font-weight: 500;
-    font-size: 1.15rem;
+.artist-fullscreen {
+    font-weight: 400;
+    font-size: 1.1rem;
+}
+
+/* cover-bg-active state */
+
+window.cover-bg-active .banner-scrim {
+    background: none;
+    background-color: transparent;
 }
 
 window.cover-bg-active .sidebar-pane {
@@ -391,61 +468,4 @@ window.cover-bg-active .home-speed-tile:active {
 window.cover-bg-active listview > row:hover .queue-row,
 window.cover-bg-active gridview.queue-list > child:hover .queue-row {
     background-color: alpha(currentColor, 0.1);
-}
-
-.header-gradient {
-    background: linear-gradient(
-        to bottom,
-        alpha(@window_bg_color, 0.8) 0%,
-        alpha(@window_bg_color, 0.72) 12%,
-        alpha(@window_bg_color, 0.6) 28%,
-        alpha(@window_bg_color, 0.45) 48%,
-        alpha(@window_bg_color, 0.25) 68%,
-        alpha(@window_bg_color, 0.08) 85%,
-        transparent 100%
-    );
-}
-
-headerbar {
-    transition: background 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-headerbar label {
-    transition: color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-headerbar.light_background label {
-    color: RGB(0 0 6 / 80%);
-}
-
-headerbar.light_background button > image {
-    color: RGB(0 0 6 / 80%);
-}
-
-headerbar.dark_background label {
-    color: white;
-}
-
-headerbar.dark_background button > image {
-    color: white;
-}
-
-.title-fullscreen {
-    font-weight: 700;
-    font-size: 1.7rem;
-}
-
-.artist-fullscreen {
-    font-weight: 400;
-    font-size: 1.1rem;
-}
-
-revealer > box,
-sheet {
-  background-color: transparent;
-  box-shadow: none;
-}
-
-bottom-sheet > dimming {
-  background-color: transparent;
 }

@@ -88,7 +88,7 @@ namespace Timbre {
         [GtkChild] private unowned Gtk.SearchEntry searchentry;
         [GtkChild] private unowned Adw.ViewStack main_stack;
         [GtkChild] private unowned Adw.NavigationView search_view;
-        [GtkChild] private unowned Gtk.Revealer bottom_bar_revealer;
+        [GtkChild] private unowned Gtk.Box mini_player_box;
 
         [GtkChild] private unowned Adw.BottomSheet fullscreen_sheet;
         [GtkChild] private unowned Adw.ToolbarView fullscreen_sheet_content;
@@ -240,7 +240,9 @@ namespace Timbre {
                         this.update_background_css ();
                     }
                 } else {
-                    this.bottom_bar_revealer.reveal_child = true;
+                    if (this.pending_track != null) {
+                        this.mini_player_box.visible = true;
+                    }
 
                     GLib.Idle.add (() => {
                         this.fullscreen_sheet_content.height_request = -1;
@@ -526,8 +528,6 @@ namespace Timbre {
 
         [GtkCallback]
         public void open_fullscreen_clicked () {
-            this.bottom_bar_revealer.reveal_child = false;
-
             if (this.pending_track != null) {
                 this.cover_fullscreen_binding.load (this.pending_track.thumb);
             }
@@ -601,7 +601,7 @@ namespace Timbre {
             this.button_clear_queue.clicked.connect (() => {
                 this.fullscreen_sheet.open = false;
                 this.split_view.show_sidebar = false;
-                this.bottom_bar_revealer.reveal_child = false;
+                this.mini_player_box.visible = false;
                 this.finish_recording ();
                 this.queue.clear ();
                 this.player.reset ();
@@ -798,7 +798,7 @@ namespace Timbre {
                     if (error != null)Timbre.string_free (error);
                     this.start_playback (track, dur);
                     if (!this.fullscreen_sheet.open) {
-                        bottom_bar_revealer.reveal_child = true;
+                        this.mini_player_box.visible = true;
                     }
                     return GLib.Source.REMOVE;
                 });
@@ -916,7 +916,7 @@ namespace Timbre {
                     }
 
                     if (!this.fullscreen_sheet.open) {
-                        bottom_bar_revealer.reveal_child = true;
+                        this.mini_player_box.visible = true;
                     }
 
                     if (!this.queue.has_next ()

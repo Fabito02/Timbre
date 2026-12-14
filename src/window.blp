@@ -215,6 +215,8 @@ template $TimbreWindow: Adw.ApplicationWindow {
         show-drag-handle: true;
         can-open: false;
 
+        styles ["fullscreen-sheet"]
+
         bottom-bar: Box bottom_bar_container {
           orientation: vertical;
           hexpand: true;
@@ -223,250 +225,245 @@ template $TimbreWindow: Adw.ApplicationWindow {
             "bottom-bars",
           ]
 
-          Revealer bottom_bar_revealer {
-            reveal-child: false;
-            transition-type: slide_up;
-            transition-duration: 300;
+          Box mini_player_box {
+            orientation: vertical;
+            visible: false;
+
+            Scale scale_progress {
+              hexpand: true;
+              orientation: horizontal;
+
+              styles [
+                "playback-bar",
+                "playback-bar-mini",
+              ]
+
+              value-changed => $on_seek_changed();
+
+              adjustment: Adjustment adjustment_progress {
+                lower: 0.0;
+                upper: 0.1;
+                value: 0.0;
+              };
+            }
 
             Box {
-              orientation: vertical;
+              orientation: horizontal;
+              margin-top: 5;
+              margin-bottom: 5;
+              margin-start: 0;
 
-              Scale scale_progress {
+              styles [
+                "button-bar",
+              ]
+
+              Button {
                 hexpand: true;
-                orientation: horizontal;
+                vexpand: true;
+                has-frame: false;
+                tooltip-text: _("Open Fullscreen View");
 
-                styles [
-                  "playback-bar",
-                ]
+                child: Adw.Bin {
+                  Box {
+                    orientation: horizontal;
+                    spacing: 12;
+                    valign: center;
+                    hexpand: true;
 
-                value-changed => $on_seek_changed();
+                    Overlay {
+                      Box {
+                        width-request: 52;
+                        height-request: 52;
+                      }
 
-                adjustment: Adjustment adjustment_progress {
-                  lower: 0.0;
-                  upper: 0.1;
-                  value: 0.0;
-                };
-              }
+                      [overlay]
+                      Picture image_cover {
+                        can-shrink: true;
+                        keep-aspect-ratio: false;
+                        content-fit: contain;
+                        halign: fill;
+                        valign: fill;
 
-              Box {
-                orientation: horizontal;
-                margin-top: 5;
-                margin-bottom: 5;
-                margin-start: 0;
-                margin-end: 12;
+                        styles [
+                          "cover-bar-img",
+                        ]
+                      }
+                    }
 
-                styles [
-                  "button-bar",
-                ]
-
-                Button {
-                  hexpand: true;
-                  vexpand: true;
-                  has-frame: false;
-                  tooltip-text: _("Open Fullscreen View");
-
-                  child: Adw.Bin {
                     Box {
-                      orientation: horizontal;
-                      spacing: 12;
+                      orientation: vertical;
                       valign: center;
+                      spacing: 2;
+
+                      Label label_current_title {
+                        label: _("No track selected");
+                        xalign: 0.0;
+                        ellipsize: end;
+
+                        styles [
+                          "heading",
+                        ]
+                      }
+
+                      Label label_current_artist {
+                        label: _("Artist");
+                        xalign: 0.0;
+                        ellipsize: end;
+
+                        styles [
+                          "caption",
+                          "dim-label",
+                        ]
+                      }
+                    }
+
+                    Adw.Bin {
                       hexpand: true;
+                    }
 
-                      Overlay {
-                        Box {
-                          width-request: 52;
-                          height-request: 52;
-                        }
+                    Box {
+                      Box live_widget {
+                        orientation: horizontal;
+                        halign: end;
+                        valign: center;
 
-                        [overlay]
-                        Picture image_cover {
-                          can-shrink: true;
-                          keep-aspect-ratio: false;
-                          content-fit: contain;
-                          halign: fill;
-                          valign: fill;
+                        styles [
+                          "live-overlay",
+                        ]
+
+                        Image {
+                          icon-name: "radio-wave-symbolic";
+                          pixel-size: 14;
+                          margin-end: 4;
 
                           styles [
-                            "cover-bar-img",
+                            "live-overlay-icon",
                           ]
+                        }
+
+                        Label {
+                          label: _("Live");
                         }
                       }
 
-                      Box {
-                        orientation: vertical;
+                      Box time_labels {
+                        orientation: horizontal;
                         valign: center;
-                        spacing: 2;
 
-                        Label label_current_title {
-                          label: _("No track selected");
-                          xalign: 0.0;
-                          ellipsize: end;
+                        Label label_time_current {
+                          label: "0:00";
 
                           styles [
-                            "heading",
+                            "numeric",
+                            "caption",
                           ]
                         }
 
-                        Label label_current_artist {
-                          label: _("Artist");
-                          xalign: 0.0;
-                          ellipsize: end;
+                        Label {
+                          label: " / ";
 
                           styles [
                             "caption",
                             "dim-label",
                           ]
                         }
-                      }
 
-                      Adw.Bin {
-                        hexpand: true;
-                      }
-
-                      Box {
-                        Box live_widget {
-                          orientation: horizontal;
-                          halign: end;
-                          valign: center;
+                        Label label_time_total {
+                          label: "0:00";
 
                           styles [
-                            "live-overlay",
+                            "numeric",
+                            "caption",
+                            "dim-label",
                           ]
-
-                          Image {
-                            icon-name: "radio-wave-symbolic";
-                            pixel-size: 14;
-                            margin-end: 4;
-
-                            styles [
-                              "live-overlay-icon",
-                            ]
-                          }
-
-                          Label {
-                            label: _("Live");
-                          }
-                        }
-
-                        Box time_labels {
-                          orientation: horizontal;
-                          valign: center;
-
-                          Label label_time_current {
-                            label: "0:00";
-
-                            styles [
-                              "numeric",
-                              "caption",
-                            ]
-                          }
-
-                          Label {
-                            label: " / ";
-
-                            styles [
-                              "caption",
-                              "dim-label",
-                            ]
-                          }
-
-                          Label label_time_total {
-                            label: "0:00";
-
-                            styles [
-                              "numeric",
-                              "caption",
-                              "dim-label",
-                            ]
-                          }
                         }
                       }
                     }
-                  };
+                  }
+                };
 
-                  styles [
-                    "no-hover",
-                  ]
+                styles [
+                  "no-hover",
+                ]
 
-                  clicked => $open_fullscreen_clicked();
+                clicked => $open_fullscreen_clicked();
+              }
+
+              Box {
+                orientation: horizontal;
+                spacing: 16;
+                valign: center;
+
+                Box playback_controls {
+                  orientation: horizontal;
+                  spacing: 8;
+                  valign: center;
+
+                  Button button_prev {
+                    icon-name: "media-skip-backward-symbolic";
+                    tooltip-text: _("Previous");
+
+                    styles [
+                      "circular",
+                      "flat",
+                    ]
+
+                    clicked => $on_prev_clicked();
+                  }
+
+                  Button button_play_pause {
+                    icon-name: "media-playback-start-symbolic";
+                    tooltip-text: _("Play/Pause");
+
+                    styles [
+                      "suggested-action",
+                      "pill",
+                      "play-btn",
+                    ]
+
+                    clicked => $on_play_pause_clicked();
+                  }
+
+                  Button button_next {
+                    icon-name: "media-skip-forward-symbolic";
+                    tooltip-text: _("Next");
+
+                    styles [
+                      "circular",
+                      "flat",
+                    ]
+
+                    clicked => $on_next_clicked();
+                  }
                 }
 
                 Box {
                   orientation: horizontal;
-                  spacing: 16;
+                  spacing: 4;
                   valign: center;
 
-                  Box playback_controls {
-                    orientation: horizontal;
-                    spacing: 8;
-                    valign: center;
+                  ToggleButton button_toggle_queue {
+                    icon-name: "sidebar-left-symbolic";
+                    tooltip-text: _("Open Queue");
 
-                    Button button_prev {
-                      icon-name: "media-skip-backward-symbolic";
-                      tooltip-text: _("Previous");
-
-                      styles [
-                        "circular",
-                        "flat",
-                      ]
-
-                      clicked => $on_prev_clicked();
-                    }
-
-                    Button button_play_pause {
-                      icon-name: "media-playback-start-symbolic";
-                      tooltip-text: _("Play/Pause");
-
-                      styles [
-                        "suggested-action",
-                        "pill",
-                        "play-btn",
-                      ]
-
-                      clicked => $on_play_pause_clicked();
-                    }
-
-                    Button button_next {
-                      icon-name: "media-skip-forward-symbolic";
-                      tooltip-text: _("Next");
-
-                      styles [
-                        "circular",
-                        "flat",
-                      ]
-
-                      clicked => $on_next_clicked();
-                    }
+                    styles [
+                      "flat",
+                      "circular",
+                    ]
                   }
 
-                  Box {
-                    orientation: horizontal;
-                    spacing: 4;
-                    valign: center;
+                  Box like_slot {}
 
-                    ToggleButton button_toggle_queue {
-                      icon-name: "sidebar-left-symbolic";
-                      tooltip-text: _("Open Queue");
+                  Button button_open_fullscreen {
+                    icon-name: "view-fullscreen-symbolic";
+                    tooltip-text: _("Open Fullscreen View");
 
-                      styles [
-                        "flat",
-                        "circular",
-                      ]
-                    }
+                    styles [
+                      "flat",
+                      "circular",
+                    ]
 
-                    Box like_slot {}
-
-                    Button button_open_fullscreen {
-                      icon-name: "view-fullscreen-symbolic";
-                      tooltip-text: _("Open Fullscreen View");
-
-                      styles [
-                        "flat",
-                        "circular",
-                      ]
-
-                      clicked => $open_fullscreen_clicked();
-                    }
+                    clicked => $open_fullscreen_clicked();
                   }
                 }
               }
