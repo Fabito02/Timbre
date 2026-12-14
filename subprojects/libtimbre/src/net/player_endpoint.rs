@@ -1,7 +1,6 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use regex::Regex;
 use serde_json::{Value, json};
 
 use crate::context::Paths;
@@ -128,6 +127,7 @@ fn player_body(video_id: &str, visitor: &str) -> Value {
 
 pub struct PlayerEndpointResolver {
     http: reqwest::Client,
+    http_v4: reqwest::Client,
     fallback: Arc<dyn StreamResolver>,
     visitor: Mutex<Option<(String, Instant)>>,
 }
@@ -135,10 +135,20 @@ pub struct PlayerEndpointResolver {
 impl PlayerEndpointResolver {
     pub fn new(_paths: &Paths, fallback: Arc<dyn StreamResolver>) -> Self {
         let http = reqwest::Client::builder()
+            .connect_timeout(Duration::from_secs(2))
             .timeout(REQUEST_TIMEOUT)
             .gzip(true)
             .build()
             .unwrap_or_default();
+        
+        let http_v4 = reqwest::Client::builder()
+            .local_address(std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED))
+            .connect_timeout(Duration::from_secs(5))
+            .timeout(REQUEST_TIMEOUT)
+            .gzip(true)
+            .build()
+            .unwrap_or_default();
+        
         Self {
             http,
             fallback,
